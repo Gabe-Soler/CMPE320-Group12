@@ -58,7 +58,13 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:5173**. Changes to files in `Front-End/src` show up in the browser as you save them. The dev server forwards every `/api` request to the C++ server on port 8080, so keep the back-end on that port in this mode.
+Open **http://localhost:5173**. Changes to files in `Front-End/src` show up in the browser as you save them. The dev server forwards every `/api` request to the C++ server on port 8080.
+
+If the back-end is on another port, tell the dev server where to find it:
+
+```bash
+API_PROXY=http://127.0.0.1:9000 npm run dev
+```
 
 After you change C++ code, stop the server with `Ctrl+C` and run `make run` again.
 
@@ -75,9 +81,19 @@ Then open **http://localhost:8080**.
 
 ### Run the tests
 
+The back-end tests:
+
 ```bash
 cd Back-End
 make test
+```
+
+The front-end tests:
+
+```bash
+cd Front-End
+npm install
+npm test
 ```
 
 ### Other commands
@@ -91,7 +107,7 @@ Run these from `Back-End/`:
 | `make clean` | Delete the compiled files in `build/` |
 | `make distclean` | Also delete the downloaded libraries in `third_party/` |
 
-The front-end commands (`npm run build`, `npm run lint`, `npm run preview`) are listed in [Front-End/README.md](Front-End/README.md).
+The other front-end commands (`npm run build`, `npm run lint`, `npm run preview`) are listed in [Front-End/README.md](Front-End/README.md).
 
 ### If something goes wrong
 
