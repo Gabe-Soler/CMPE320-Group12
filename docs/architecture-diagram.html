@@ -1,0 +1,172 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Architecture Diagram</title>
+<style>
+  html, body { margin: 0; background: #ffffff; }
+  svg { display: block; font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .title { font-size: 30px; font-weight: 700; fill: #111; }
+  .subtitle { font-size: 16px; fill: #555; }
+  .head { font-size: 15px; font-weight: 700; letter-spacing: 0.06em; }
+  .layer { font-size: 13px; font-weight: 700; fill: #444; letter-spacing: 0.04em; }
+  .name { font-size: 17px; font-weight: 700; fill: #111; }
+  .file { font-size: 13px; font-family: Menlo, Monaco, monospace; fill: #555; }
+  .text { font-size: 14px; fill: #333; }
+  .label { font-size: 13px; fill: #222; font-weight: 600; }
+  .mono { font-family: Menlo, Monaco, monospace; font-size: 12.5px; fill: #333; }
+  .box { fill: #fff; stroke: #999; stroke-width: 1.2; }
+  .arrow { stroke: #333; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+</style>
+</head>
+<body>
+<svg width="1600" height="1130" viewBox="0 0 1600 1130" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+
+  <text x="40" y="52" class="title">Board, I'm Bored: System Architecture</text>
+  <text x="40" y="82" class="subtitle">Three subsystems (Front-End, Back-End, Data) plus the outside sources the data was collected from. Arrows show requests and data flow.</text>
+
+  <!-- User -->
+  <rect x="40" y="105" width="1110" height="48" rx="10" fill="#FFF8E1" stroke="#C9A227" stroke-width="1.5"/>
+  <text x="595" y="135" text-anchor="middle" class="name">Student on a phone or laptop (web browser)</text>
+  <line x1="595" y1="153" x2="595" y2="186" class="arrow"/>
+
+  <!-- FRONT-END -->
+  <rect x="40" y="190" width="1110" height="190" rx="14" fill="#EAF2FF" stroke="#2F6FDE" stroke-width="2"/>
+  <text x="60" y="218" class="head" fill="#1F4FA8">FRONT-END SUBSYSTEM · React + TypeScript, built with Vite, styled with Tailwind</text>
+
+  <rect x="60" y="235" width="520" height="128" rx="10" class="box"/>
+  <text x="80" y="263" class="name">UI screens</text><text x="180" y="263" class="file">App.tsx</text>
+  <text x="80" y="292" class="text">Home → How long have you got? → Where are you?</text>
+  <text x="80" y="314" class="text">→ Results list → Activity detail</text>
+  <text x="80" y="340" class="text">Holds the user's answers; shows loading / empty / error states</text>
+
+  <rect x="610" y="235" width="520" height="128" rx="10" class="box"/>
+  <text x="630" y="263" class="name">API client</text><text x="728" y="263" class="file">api.ts</text>
+  <text x="630" y="292" class="mono">fetchLocations()   → GET /api/locations</text>
+  <text x="630" y="314" class="mono">fetchActivities()  → GET /api/activities</text>
+  <text x="630" y="336" class="mono">                     ?minutes=45&amp;location=arc</text>
+  <line x1="580" y1="299" x2="606" y2="299" class="arrow"/>
+
+  <!-- HTTP between front and back -->
+  <line x1="300" y1="380" x2="300" y2="472" class="arrow" style="marker-start:url(#arrow)"/>
+  <text x="312" y="418" class="label">GET /  → built page (HTML, JS, CSS)</text>
+  <line x1="760" y1="380" x2="760" y2="472" class="arrow"/>
+  <text x="560" y="418" class="label">HTTP request</text>
+  <text x="560" y="436" class="label">(JSON API)</text>
+  <line x1="900" y1="472" x2="900" y2="384" class="arrow"/>
+  <text x="912" y="418" class="label">JSON response:</text>
+  <text x="912" y="436" class="label">ranked activities</text>
+
+  <!-- Docker boundary -->
+  <rect x="22" y="446" width="1148" height="662" rx="16" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="1150" y="466" text-anchor="end" class="layer" fill="#666">DOCKER CONTAINER · port 8080</text>
+
+  <!-- BACK-END -->
+  <rect x="40" y="476" width="1110" height="440" rx="14" fill="#EAF6EE" stroke="#2E8B57" stroke-width="2"/>
+  <text x="60" y="504" class="head" fill="#1E6B41">BACK-END SUBSYSTEM · C++17 server using the Crow web framework</text>
+
+  <!-- Web layer -->
+  <rect x="55" y="516" width="1080" height="118" rx="10" fill="#F6FBF7" stroke="#B7DCC4"/>
+  <text x="70" y="536" class="layer">WEB / API LAYER</text>
+  <rect x="70"  y="546" width="250" height="76" rx="8" class="box"/>
+  <text x="85" y="570" class="name">main</text><text x="135" y="570" class="file">main.cpp</text>
+  <text x="85" y="594" class="text">Startup: load data once,</text><text x="85" y="612" class="text">start the server</text>
+  <rect x="335" y="546" width="250" height="76" rx="8" class="box"/>
+  <text x="350" y="570" class="name">api_routes</text>
+  <text x="350" y="594" class="text">Read + validate requests,</text><text x="350" y="612" class="text">call the recommender</text>
+  <rect x="600" y="546" width="250" height="76" rx="8" class="box"/>
+  <text x="615" y="570" class="name">json_views</text>
+  <text x="615" y="594" class="text">Format JSON, "Open until…"</text><text x="615" y="612" class="text">and "Why it fits" text</text>
+  <rect x="865" y="546" width="255" height="76" rx="8" class="box"/>
+  <text x="880" y="570" class="name">static_site</text>
+  <text x="880" y="594" class="text">Serve the built front-end</text><text x="880" y="612" class="text">files to the browser</text>
+
+  <line x1="585" y1="584" x2="596" y2="584" class="arrow"/>
+
+  <!-- Recommendation layer -->
+  <rect x="55" y="646" width="1080" height="140" rx="10" fill="#F6FBF7" stroke="#B7DCC4"/>
+  <text x="70" y="666" class="layer">RECOMMENDATION LAYER</text>
+  <text x="1120" y="666" text-anchor="end" class="layer">Shared types: Activity, Location (activity.h, location.h)</text>
+  <rect x="70"  y="676" width="360" height="98" rx="8" fill="#fff" stroke="#2E8B57" stroke-width="2"/>
+  <text x="85" y="700" class="name">recommender</text>
+  <text x="85" y="724" class="text">Keeps activities that fit the time, are open,</text>
+  <text x="85" y="744" class="text">and are within walking distance; ranks</text>
+  <text x="85" y="764" class="text">closest first, then best use of time</text>
+  <rect x="460" y="676" width="210" height="98" rx="8" class="box"/>
+  <text x="475" y="700" class="name">schedule</text>
+  <text x="475" y="724" class="text">Opening hours,</text><text x="475" y="744" class="text">dates, "anytime"</text>
+  <rect x="690" y="676" width="200" height="98" rx="8" class="box"/>
+  <text x="705" y="700" class="name">geo</text>
+  <text x="705" y="724" class="text">Distance and</text><text x="705" y="744" class="text">walking minutes</text>
+  <rect x="910" y="676" width="210" height="98" rx="8" class="box"/>
+  <text x="925" y="700" class="name">local_clock</text>
+  <text x="925" y="724" class="text">Current time</text><text x="925" y="744" class="text">in Kingston</text>
+  <line x1="430" y1="725" x2="456" y2="725" class="arrow"/>
+  <line x1="400" y1="622" x2="400" y2="672" class="arrow"/>
+
+  <!-- Data access layer -->
+  <rect x="55" y="798" width="1080" height="106" rx="10" fill="#F6FBF7" stroke="#B7DCC4"/>
+  <text x="70" y="818" class="layer">DATA ACCESS LAYER</text>
+  <rect x="70" y="828" width="510" height="64" rx="8" class="box"/>
+  <text x="85" y="852" class="name">data_loader</text>
+  <text x="85" y="876" class="text">CSV rows → Activity / Location objects; skips bad rows with a warning</text>
+  <rect x="610" y="828" width="510" height="64" rx="8" class="box"/>
+  <text x="625" y="852" class="name">csv</text>
+  <text x="625" y="876" class="text">CSV parser (quoted fields, commas, Excel exports)</text>
+  <line x1="580" y1="860" x2="606" y2="860" class="arrow"/>
+
+  <!-- DATA -->
+  <line x1="320" y1="940" x2="320" y2="896" class="arrow"/>
+  <text x="330" y="926" class="label">read once at startup (read-only afterwards)</text>
+  <rect x="40" y="944" width="1110" height="150" rx="14" fill="#F3F3F3" stroke="#666" stroke-width="2"/>
+  <text x="60" y="972" class="head" fill="#444">DATA SUBSYSTEM · CSV files in Back-End/data</text>
+  <rect x="60" y="986" width="520" height="94" rx="8" class="box"/>
+  <text x="75" y="1010" class="name">Activities.csv</text>
+  <text x="75" y="1034" class="text">90 activities: libraries, events, ARC, food, walks</text>
+  <text x="75" y="1056" class="text">name, place, lat/lng, duration, cost, weekly hours, dates</text>
+  <rect x="610" y="986" width="520" height="94" rx="8" class="box"/>
+  <text x="625" y="1010" class="name">locations.csv</text>
+  <text x="625" y="1034" class="text">6 starting points for "Where are you?"</text>
+  <text x="625" y="1056" class="text">id, name, lat/lng (blank = Anywhere)</text>
+
+  <!-- DATA SOURCES -->
+  <rect x="1200" y="190" width="370" height="904" rx="14" fill="#F4EEFF" stroke="#7B4FC9" stroke-width="2"/>
+  <text x="1220" y="218" class="head" fill="#5A35A0">DATA SOURCES</text>
+  <text x="1220" y="240" class="text">Collected and checked by the team</text>
+  <text x="1220" y="258" class="text">before being added to the CSV files</text>
+
+  <g>
+    <rect x="1220" y="280" width="330" height="70" rx="8" class="box"/>
+    <text x="1235" y="308" class="name">Queen's Library</text>
+    <text x="1235" y="332" class="text">Library locations and hours</text>
+    <rect x="1220" y="364" width="330" height="70" rx="8" class="box"/>
+    <text x="1235" y="392" class="name">Queen's Events Calendar</text>
+    <text x="1235" y="416" class="text">Talks, concerts, campus events</text>
+    <rect x="1220" y="448" width="330" height="70" rx="8" class="box"/>
+    <text x="1235" y="476" class="name">Visit Kingston</text>
+    <text x="1235" y="500" class="text">City events, shows, game nights</text>
+    <rect x="1220" y="532" width="330" height="70" rx="8" class="box"/>
+    <text x="1235" y="560" class="name">Queen's Dining</text>
+    <text x="1235" y="584" class="text">Campus food spots and hours</text>
+    <rect x="1220" y="616" width="330" height="70" rx="8" class="box"/>
+    <text x="1235" y="644" class="name">Queen's ARC</text>
+    <text x="1235" y="668" class="text">Drop-in sports and swim times</text>
+    <rect x="1220" y="700" width="330" height="70" rx="8" class="box"/>
+    <text x="1235" y="728" class="name">OpenStreetMap</text>
+    <text x="1235" y="752" class="text">Building coordinates (lat/lng)</text>
+    <rect x="1220" y="784" width="330" height="70" rx="8" class="box"/>
+    <text x="1235" y="812" class="name">Team knowledge</text>
+    <text x="1235" y="836" class="text">Walks and quiet spots (e.g. the pier)</text>
+  </g>
+
+  <line x1="1200" y1="1030" x2="1154" y2="1030" class="arrow"/>
+  <text x="1385" y="1010" text-anchor="middle" class="label">curated into the CSV files</text>
+  <line x1="1385" y1="860" x2="1385" y2="996" class="arrow"/>
+</svg>
+</body>
+</html>
