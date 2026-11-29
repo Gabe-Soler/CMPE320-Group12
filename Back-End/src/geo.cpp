@@ -1,3 +1,6 @@
+/// @file geo.cpp
+/// @brief Haversine distance and walking-time estimate.
+
 #include "geo.h"
 
 #include <cmath>

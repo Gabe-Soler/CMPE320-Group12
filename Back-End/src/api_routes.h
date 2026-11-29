@@ -1,3 +1,6 @@
+/// @file api_routes.h
+/// @brief HTTP routes for the JSON API.
+
 #pragma once
 
 #include <vector>

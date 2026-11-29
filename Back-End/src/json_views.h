@@ -1,3 +1,6 @@
+/// @file json_views.h
+/// @brief Builds the JSON responses the API sends to the front-end.
+
 #pragma once
 
 #include <vector>

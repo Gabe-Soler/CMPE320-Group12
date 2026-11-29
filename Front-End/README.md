@@ -17,18 +17,24 @@ npm install
 | `npm run build` | Type-check (`tsc -b`) then build to `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Lint with oxlint |
+| `npm test` | Run the unit tests with Vitest |
 
 ## Talking to the C++ back-end
 
-`vite.config.ts` proxies `/api/*` to `http://localhost:8080`, so client code can
+`vite.config.ts` proxies `/api/*` to `http://127.0.0.1:8080`, so client code can
 call the back-end with a relative path and no CORS configuration:
 
 ```ts
 const res = await fetch('/api/health')
 ```
 
-Change the `target` in `vite.config.ts` if the C++ server listens on a
-different port.
+Set `API_PROXY` if the C++ server is somewhere else:
+
+```bash
+API_PROXY=http://127.0.0.1:9000 npm run dev
+```
+
+On Windows, the dev server first looks for a back-end running inside WSL.
 
 ## Tailwind
 

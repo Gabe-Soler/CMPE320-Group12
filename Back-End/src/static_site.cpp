@@ -1,3 +1,6 @@
+/// @file static_site.cpp
+/// @brief Serves files from the front-end build, falling back to index.html.
+
 #include "static_site.h"
 
 #include <system_error>
@@ -20,7 +23,9 @@ namespace
 
     void serve_file(crow::response& res, const fs::path& file)
     {
-        res.set_static_file_info_unsafe(file.string());
+        // Crow does not know ".mjs", and browsers refuse to run a module sent as text/plain.
+        const std::string content_type = file.extension() == ".mjs" ? "text/javascript" : "";
+        res.set_static_file_info_unsafe(file.string(), content_type);
         res.end();
     }
 

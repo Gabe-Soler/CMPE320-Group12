@@ -1,3 +1,6 @@
+/// @file activity.cpp
+/// @brief Cost parsing and formatting.
+
 #include "activity.h"
 
 namespace bib

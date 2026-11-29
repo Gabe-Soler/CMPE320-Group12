@@ -1,3 +1,6 @@
+/// @file csv.cpp
+/// @brief CSV parsing and header lookup.
+
 #include "csv.h"
 
 #include <algorithm>

@@ -9,14 +9,32 @@ NAME_H = 30
 
 # (key, row, col, stereotype, name, attributes, methods)
 BOXES = [
-    # Front-End
-    ("App", 0, 2, "component", "App  (App.tsx)",
-     ["-step: Step", "-time: number", "-location: string", "-locations: Location[]", "-selected: Activity | null"],
-     ["+Home(), Finder(), Results(), Detail()", "-useActivities(time, locationId): Load"]),
+    # Front-End (row -1: screens, row 0: modules they use)
+    ("SchedulePage", -1, 2, "component", "SchedulePage  (SchedulePage.tsx)",
+     ["-mode: Mode", "-entries: ScheduleEntry[]", "-draft: ScheduleEntry[]", "-gapDate: string",
+      "-pickGap: FreePeriod | null"],
+     ["+SchedulePage(locations, onFind, onBack)", "-onUpload(file): Promise<void>", "-confirmDraft(): void",
+      "-startSearch(gap): void", "-runSearch(): void"]),
+    ("App", -1, 3, "component", "App  (App.tsx)",
+     ["-step: Step", "-time: number", "-location: string", "-locations: Location[]", "-selected: Activity | null",
+      "-search: ActivityQuery"],
+     ["+Home(), Finder(), Results(), Detail()", "-useActivities(search): Load"]),
+    ("parseTimetable", 0, 1, "module", "parseTimetable  (schedule/)",
+     ["+ExtractedPdf { items, entries, ... }", "+PdfExtractError"],
+     ["+extractPdfFile(file, options): Promise<ExtractedPdf>", "+parseTimetable(items): ParseResult",
+      "+ocrTimetablePage(page, lib, pageNumber): Promise<OcrPageResult>",
+      "+detectTimetableGrid(raster): TimetableGrid", "+detectGreenClassBlocks(raster): ClassRect[]"]),
+    ("time", 0, 2, "module", "time  (schedule/)",
+     ["+ScheduleEntry { title, days, startTime, endTime, location, ... }",
+      "+FreePeriod { date, startMinute, endMinute, minutes, ... }"],
+     ["+freePeriods(entries, options): FreePeriod[]", "+scheduleSearchFromGap(gap, fromId, toId, locations)",
+      "+resolveLandmark(text, locations): LandmarkMatch", "+loadSchedule(): StoredSchedule | null",
+      "+saveSchedule(entries): StoredSchedule", "+parseClock(raw): ClockParse"]),
     ("api", 0, 3, "module", "api  (api.ts)",
-     ["+Location { id, name }", "+Activity { id, name, place, walk, ... }"],
+     ["+Location { id, name }", "+Activity { id, name, place, walk, ... }",
+      "+ActivityQuery { minutes, locationId, at, destinationId, until, buffer }"],
      ["+fetchLocations(signal?): Promise<Location[]>",
-      "+fetchActivities(minutes, locationId, signal?): Promise<Activity[]>"]),
+      "+fetchActivities(minutes, locationId, signal?, extra?): Promise<Activity[]>"]),
     # Web / API layer
     ("static_site", 1, 0, "module", "static_site", [],
      ["+register_static_site(app, web_root): void"]),
@@ -26,7 +44,8 @@ BOXES = [
      ["+recommender: Recommender", "+locations: vector<Location>"], []),
     ("api_routes", 1, 3, "module", "api_routes", [],
      ["+register_api_routes(app, data): void", "-handle_activities(data, req): response",
-      "-parse_minutes(text): optional<int>", "-find_location(locations, id): const Location*"]),
+      "-parse_minutes(text): optional<int>", "-parse_buffer(text): optional<int>",
+      "-parse_until(text, now): optional<Minute>", "-find_location(locations, id): const Location*"]),
     ("json_views", 1, 4, "module", "json_views", [],
      ["+locations_json(locations): wvalue", "+activities_json(query, suggestions): wvalue",
       "-availability(s): string", "-reason(s): string"]),
@@ -34,13 +53,15 @@ BOXES = [
      ["+now_in_kingston(): LocalTime", "+parse_local_datetime(text): optional<LocalTime>"]),
     # Recommendation layer
     ("Query", 2, 0, "struct", "Query",
-     ["+minutes: int", "+from: const Location*", "+now: LocalTime"], []),
+     ["+minutes: int", "+from: const Location*", "+now: LocalTime", "+to: const Location*",
+      "+until: optional<Minute>", "+arrivalBuffer: int"], []),
     ("Recommender", 2, 1, None, "Recommender",
      ["-activities_: vector<Activity>", "-config_: RecommenderConfig"],
      ["+Recommender(activities, config)", "+recommend(query): vector<Suggestion>",
       "+activities(): const vector<Activity>&", "-evaluate(activity, query, budget): optional<Suggestion>"]),
     ("Suggestion", 2, 2, "struct", "Suggestion",
-     ["+activity: const Activity*", "+walk: int", "+wait: int", "+startsAt: Minute", "+window: TimeRange",
+     ["+activity: const Activity*", "+walk: int", "+walkAfter: int", "+wait: int", "+startsAt: Minute",
+      "+window: TimeRange",
       "+total: int", "+budget: int"], []),
     ("Activity", 2, 3, "struct", "Activity",
      ["+id: int", "+name, category, description, place: string", "+where: GeoPoint", "+duration: int",
@@ -84,7 +105,11 @@ BOXES = [
 
 # (from, to, label, kind) kind: "h" adjacent horizontal, "v" vertical/channel
 LINKS = [
-    ("App", "api", "calls", "h"),
+    ("App", "SchedulePage", "shows", "h"),
+    ("App", "api", "calls", "v"),
+    ("SchedulePage", "time", "uses", "v"),
+    ("SchedulePage", "parseTimetable", "reads PDF with", "v"),
+    ("parseTimetable", "time", "uses", "h"),
     ("api", "api_routes", "HTTP GET /api/... (JSON)", "v"),
     ("main", "static_site", "registers", "h"),
     ("main", "AppData", "creates", "h"),
@@ -145,7 +170,7 @@ def t(x, y, s, cls="", anchor="start"):
     svg.append(f'<text x="{x}" y="{y}" class="{cls}" text-anchor="{anchor}">{html.escape(s)}</text>')
 
 # Package frames
-FRAMES = [("Front-End  (React + TypeScript)", [0]), ("Back-End  (C++17, Crow)", [1, 2, 3, 4]), ("Data (CSV files)", [5])]
+FRAMES = [("Front-End  (React + TypeScript)", [-1, 0]),("Back-End  (C++17, Crow)", [1, 2, 3, 4]), ("Data (CSV files)", [5])]
 for label, rs in FRAMES:
     xs = [v["x"] for v in info.values() if v["row"] in rs]
     fx, fy = min(xs) - 18, row_y[rs[0]] - 52
@@ -215,7 +240,10 @@ for a, b, label, kind in LINKS:
     if A["col"] == B["col"]:
         ax = A["x"] + W / 2
         p = [(ax, start_y), (ax, end_y)]
-        lx, ly = ax + 8, (end_y - 12 if B["row"] == 5 else (start_y + end_y) / 2 + 4)
+        ly = (start_y + end_y) / 2 + 4
+        if B["row"] == 5: ly = end_y - 12
+        if A["row"] == 0 and B["row"] == 1: ly = end_y - 62  # in the gap between the two package frames
+        lx = ax + 8
     else:
         n = chan_used.get(("down", A["row"]), 0); chan_used[("down", A["row"])] = n + 1
         cy = row_y[B["row"]] - (25 if B["row"] == 5 else 40 + n * 14)

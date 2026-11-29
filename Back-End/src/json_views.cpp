@@ -1,3 +1,6 @@
+/// @file json_views.cpp
+/// @brief JSON for locations and suggestions, including the availability and reason text.
+
 #include "json_views.h"
 
 #include <string>
