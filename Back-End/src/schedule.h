@@ -1,3 +1,6 @@
+/// @file schedule.h
+/// @brief Opening hours, dates and clock times.
+
 #pragma once
 
 #include <array>

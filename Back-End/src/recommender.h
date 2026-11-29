@@ -1,3 +1,6 @@
+/// @file recommender.h
+/// @brief Filters and ranks the activities that fit a user's time and location.
+
 #pragma once
 
 #include <optional>

@@ -1,3 +1,6 @@
+/// @file main.cpp
+/// @brief Entry point: loads the data, registers the routes and starts the server.
+
 #include <cstdlib>
 #include <filesystem>
 #include <memory>

@@ -1,3 +1,6 @@
+/// @file static_site.h
+/// @brief Serves the built front-end files.
+
 #pragma once
 
 #include <filesystem>

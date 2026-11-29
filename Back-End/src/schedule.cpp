@@ -1,3 +1,6 @@
+/// @file schedule.cpp
+/// @brief Schedule lookups and parsing of hours, clock times and dates.
+
 #include "schedule.h"
 
 #include <charconv>

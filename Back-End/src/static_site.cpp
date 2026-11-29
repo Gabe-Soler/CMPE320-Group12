@@ -1,3 +1,6 @@
+/// @file static_site.cpp
+/// @brief Serves files from the front-end build, falling back to index.html.
+
 #include "static_site.h"
 
 #include <system_error>

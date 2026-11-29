@@ -1,3 +1,6 @@
+/// @file data_loader.cpp
+/// @brief Turns CSV rows into activities and locations, skipping bad rows with a warning.
+
 #include "data_loader.h"
 
 #include <array>

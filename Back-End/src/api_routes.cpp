@@ -1,3 +1,6 @@
+/// @file api_routes.cpp
+/// @brief Validates API requests and answers them with the recommender.
+
 #include "api_routes.h"
 
 #include <algorithm>

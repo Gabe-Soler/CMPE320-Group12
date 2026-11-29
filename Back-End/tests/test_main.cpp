@@ -1,5 +1,7 @@
-// Unit tests for the data and recommendation modules. Run with `make test`.
-// A tiny self-contained harness: no test framework to download.
+/// @file test_main.cpp
+/// @brief Unit tests for the data and recommendation modules. Run with `make test`.
+///
+/// A tiny self-contained harness: no test framework to download.
 
 #include <iostream>
 #include <sstream>

@@ -1,3 +1,6 @@
+/// @file location.h
+/// @brief A starting point the user can choose.
+
 #pragma once
 
 #include <optional>

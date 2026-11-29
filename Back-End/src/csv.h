@@ -1,3 +1,6 @@
+/// @file csv.h
+/// @brief RFC 4180 CSV reader with column lookup by header name.
+
 #pragma once
 
 #include <istream>

@@ -1,3 +1,6 @@
+/// @file activity.h
+/// @brief The Activity record and its Cost level.
+
 #pragma once
 
 #include <string>

@@ -1,3 +1,6 @@
+/// @file local_clock.h
+/// @brief Current time in Kingston and parsing of local date-times.
+
 #pragma once
 
 #include <optional>

@@ -1,3 +1,6 @@
+/// @file local_clock.cpp
+/// @brief Kingston local time, using the America/Toronto time zone.
+
 #include "local_clock.h"
 
 #include <cstdlib>

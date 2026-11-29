@@ -1,3 +1,6 @@
+/// @file data_loader.h
+/// @brief Loads Activities.csv and locations.csv into Activity and Location objects.
+
 #pragma once
 
 #include <filesystem>

@@ -1,3 +1,6 @@
+/// @file recommender.cpp
+/// @brief Fits each activity into the user's time budget and ranks the results.
+
 #include "recommender.h"
 
 #include <algorithm>

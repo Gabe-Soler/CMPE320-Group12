@@ -1,3 +1,6 @@
+/// @file geo.h
+/// @brief Distance and walking time between two coordinates.
+
 #pragma once
 
 namespace bib
